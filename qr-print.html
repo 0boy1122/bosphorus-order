@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bosphorus QR Code — Print for Tables</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f0ea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        /* Controls - hidden when printing */
+        .controls {
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .controls h2 {
+            font-family: 'Playfair Display', serif;
+            color: #2a1a0e;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .controls p {
+            color: #6a5a48;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .controls label {
+            display: block;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a3a28;
+            margin-bottom: 4px;
+        }
+
+        .controls input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #d4c4b0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .controls input:focus {
+            border-color: #b8912e;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .size-options button {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #d4c4b0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4a3a28;
+            transition: 0.2s;
+        }
+
+        .size-options button.active,
+        .size-options button:hover {
+            border-color: #b8912e;
+            background: #faf5ed;
+            color: #8b6914;
+        }
+
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #d4a853, #b8912e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 16px rgba(184, 145, 46, 0.3);
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(184, 145, 46, 0.4);
+        }
+
+        .tip {
+            margin-top: 14px;
+            font-size: 0.75rem;
+            color: #8a7a68;
+            line-height: 1.5;
+        }
+
+        /* QR Card Grid */
+        .cards-grid {
+            display: grid;
+            gap: 20px;
+            justify-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .cards-grid.size-small {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .cards-grid.size-medium {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .cards-grid.size-large {
+            grid-template-columns: 1fr;
+            max-width: 400px;
+        }
+
+        /* Individual QR Card */
+        .qr-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px 20px 20px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border: 2px solid #e8ddd0;
+            width: 100%;
+            page-break-inside: avoid;
+        }
+
+        .qr-card .card-logo {
+            max-width: 140px;
+            height: auto;
+            margin: 0 auto 12px;
+            display: block;
+        }
+
+        .size-small .qr-card .card-logo {
+            max-width: 90px;
+        }
+
+        .size-large .qr-card .card-logo {
+            max-width: 180px;
+        }
+
+        .qr-card .qr-wrapper {
+            display: inline-block;
+            padding: 10px;
+            background: white;
+            border: 2px solid #f0e8dc;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .qr-card .scan-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2a1a0e;
+            margin-bottom: 4px;
+        }
+
+        .size-small .qr-card .scan-text {
+            font-size: 0.8rem;
+        }
+
+        .qr-card .scan-sub {
+            font-size: 0.75rem;
+            color: #8a7a68;
+            margin-bottom: 10px;
+        }
+
+        .size-small .qr-card .scan-sub {
+            font-size: 0.65rem;
+        }
+
+        .qr-card .divider {
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4a853, transparent);
+            margin: 8px auto;
+        }
+
+        .qr-card .wifi-info {
+            font-size: 0.7rem;
+            color: #6a5a48;
+            margin-top: 6px;
+        }
+
+        .qr-card .hours {
+            font-size: 0.7rem;
+            color: #8a7a68;
+            margin-top: 4px;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 10px;
+            }
+
+            .controls {
+                display: none !important;
+            }
+
+            .qr-card {
+                box-shadow: none;
+                border: 1.5px solid #ccc;
+                border-radius: 12px;
+            }
+
+            .cards-grid {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CONTROLS (hidden when printing) -->
+    <div class="controls">
+        <h2>🖨️ Print QR Codes for Tables</h2>
+        <p>Generate QR codes that link to your online menu. Print them and place on tables so customers can scan and
+            order!</p>
+
+        <label for="urlInput">Order Page URL (update this after deploying):</label>
+        <input type="text" id="urlInput" value="https://your-site.com/order"
+            placeholder="https://your-site.com/order" />
+
+        <label>Card Size:</label>
+        <div class="size-options">
+            <button onclick="setSize('small')" id="btnSmall">Small (3 per row)</button>
+            <button onclick="setSize('medium')" class="active" id="btnMedium">Medium (2 per row)</button>
+            <button onclick="setSize('large')" id="btnLarge">Large (1 per row)</button>
+        </div>
+
+        <label>Number of Cards:</label>
+        <div class="size-options">
+            <button onclick="setCount(4)">4 cards</button>
+            <button onclick="setCount(6)" class="active" id="btn6">6 cards</button>
+            <button onclick="setCount(8)">8 cards</button>
+            <button onclick="setCount(12)">12 cards</button>
+        </div>
+
+        <button class="btn-print" onclick="window.print()">🖨️ Print QR Cards</button>
+
+        <p class="tip">💡 <strong>Tip:</strong> After deploying your order page, paste the live URL above and click
+            "Print". You can laminate the printed cards for durability!</p>
+    </div>
+
+    <!-- QR CARDS GRID -->
+    <div class="cards-grid size-medium" id="cardsGrid"></div>
+
+    <script>
+        let cardCount = 6;
+        let currentSize = 'medium';
+        const qrSize = { small: 110, medium: 150, large: 200 };
+
+        function getURL() {
+            return document.getElementById('urlInput').value || 'https://your-site.com/order';
+        }
+
+        function setSize(size) {
+            currentSize = size;
+            const grid = document.getElementById('cardsGrid');
+            grid.className = 'cards-grid size-' + size;
+            document.querySelectorAll('.size-options:first-of-type button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn' + size.charAt(0).toUpperCase() + size.slice(1)).classList.add('active');
+            renderCards();
+        }
+
+        function setCount(n) {
+            cardCount = n;
+            renderCards();
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+            const url = getURL();
+
+            for (let i = 0; i < cardCount; i++) {
+                const card = document.createElement('div');
+                card.className = 'qr-card';
+                card.innerHTML = `
+          <img src="images/Screenshot 2026-02-16 113032.png" alt="Bosphorus" class="card-logo" />
+          <p class="scan-text">Scan to View Menu & Order</p>
+          <p class="scan-sub">Browse our menu and order via WhatsApp</p>
+          <div class="qr-wrapper"><div class="qr-target" id="qr-${i}"></div></div>
+          <div class="divider"></div>
+          <p class="hours">🕐 11:00 AM – 11:00 PM</p>
+        `;
+                grid.appendChild(card);
+
+                new QRCode(document.getElementById(`qr-${i}`), {
+                    text: url,
+                    width: qrSize[currentSize],
+                    height: qrSize[currentSize],
+                    colorDark: '#1a0f08',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+        }
+
+        // Re-render when URL changes
+        document.getElementById('urlInput').addEventListener('input', renderCards);
+
+        // Initial render
+        renderCards();
+    </script>
+</body>
+
+</html>
