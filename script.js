@@ -472,7 +472,7 @@ function setupScrollSpy() {
 function generateQR() {
   if (typeof QRCode !== 'undefined') {
     const c = document.getElementById('qrContainer'); c.innerHTML = '';
-    new QRCode(c, { text: window.location.href, width: 170, height: 170, colorDark: '#0c1a1a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(c, { text: 'https://0boy1122.github.io/bosphorus-order/', width: 170, height: 170, colorDark: '#1a0f08', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
   }
 }
 
